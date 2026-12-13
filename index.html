@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VOLTIX LAB — Futuristic 3D Street-Tech Storefront</title>
+
+  <!-- Google Fonts: Outfit (Display) & Space Grotesk (UI/Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Three.js ES Module Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"
+      }
+    }
+  </script>
+
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & 5 LIVE MULTI-COLOR THEMES
+       ===================================================================== */
+    :root {
+      --c1: #00f5ff;
+      --c2: #ff00aa;
+      --c3: #b8ff00;
+      --c4: #7000ff;
+      --bg: #070615;
+      --panel: rgba(14, 12, 32, 0.72);
+      --panel-strong: rgba(12, 10, 26, 0.92);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f6f8ff;
+      --muted: #a6b0cf;
+      --radius: 18px;
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Space Grotesk', sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      overflow-x: hidden;
+      max-width: 100vw;
+      min-height: 100vh;
+      position: relative;
+      transition: background-color 0.45s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+    /* =====================================================================
+       2. ANIMATED MULTI-COLOR AURORA MESH BACKGROUND
+       ===================================================================== */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 18%, color-mix(in srgb, var(--c1) 20%, transparent) 0%, transparent 45%),
+        radial-gradient(circle at 86% 22%, color-mix(in srgb, var(--c2) 22%, transparent) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, color-mix(in srgb, var(--c3) 14%, transparent) 0%, transparent 50%),
+        var(--bg);
+    }
+
+    .aurora-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.34;
+      will-change: transform;
+    }
+    .blob-1 {
+      width: 420px; height: 420px;
+      top: -120px; left: -100px;
+      background: var(--c1);
+      animation: floatBlob1 16s ease-in-out infinite alternate;
+    }
+    .blob-2 {
+      width: 460px; height: 460px;
+      top: 18%; right: -140px;
+      background: var(--c2);
+      animation: floatBlob2 19s ease-in-out infinite alternate;
+    }
+    .blob-3 {
+      width: 380px; height: 380px;
+      bottom: -110px; left: 25%;
+      background: var(--c3);
+      animation: floatBlob3 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatBlob1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(90px, 70px) scale(1.18); }
+    }
+    @keyframes floatBlob2 {
+      0% { transform: translate(0, 0) scale(1.05); }
+      100% { transform: translate(-80px, 110px) scale(0.92); }
+    }
+    @keyframes floatBlob3 {
+      0% { transform: translate(0, 0) scale(0.95); }
+      100% { transform: translate(70px, -80px) scale(1.15); }
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+      background-size: 42px 42px;
+    }
+
+    /* =====================================================================
+       3. LAYOUT UTILITIES & GLASS SURFACES
+       ===================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .grad-text {
+      background: linear-gradient(95deg, var(--c1), var(--c2), var(--c3));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shineText 6s linear infinite;
+    }
+
+    @keyframes shineText {
+      to { background-position: 200% center; }
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 14px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.04em;
+      color: #050510;
+      background: linear-gradient(105deg, var(--c1), var(--c3));
+      box-shadow: 0 0 24px color-mix(in srgb, var(--c1) 42%, transparent);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 0 32px color-mix(in srgb, var(--c2) 55%, transparent);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--c1);
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    /* =====================================================================
+       4. STICKY GLASSMORPHIC NAVBAR & MOBILE MENU
+       ===================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 7, 20, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--c1), var(--c2), var(--c3));
+      color: #060612;
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.25rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px color-mix(in srgb, var(--c1) 45%, transparent);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: 0.02em;
+      line-height: 1.05;
+    }
+
+    .brand-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--c1);
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 26px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--c1); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cart-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-weight: 700;
+      font-size: 0.86rem;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .cart-trigger:hover {
+      border-color: var(--c1);
+      transform: translateY(-1px);
+    }
+
+    .cart-badge {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: linear-gradient(120deg, var(--c1), var(--c2));
+      color: #050510;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: grid;
+      place-items: center;
+    }
+
+    /* Mobile Nav Drawer */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 5, 14, 0.88);
+      backdrop-filter: blur(18px);
+      display: none;
+      flex-direction: column;
+      padding: 24px;
+      gap: 20px;
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer a {
+      font-family: var(--font-display);
+      font-size: 1.6rem;
+      font-weight: 800;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* =====================================================================
+       5. LIVE MULTI-COLOR THEME SWITCHER BAR
+       ===================================================================== */
+    .theme-bar-wrap {
+      padding: 12px 0 6px;
+    }
+
+    .theme-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(14, 12, 30, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .theme-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .theme-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .theme-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      transition: all 0.2s ease;
+    }
+    .theme-pill:hover { border-color: rgba(255, 255, 255, 0.35); }
+    .theme-pill.active {
+      border-color: var(--c1);
+      background: color-mix(in srgb, var(--c1) 16%, transparent);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--c1) 35%, transparent);
+    }
+
+    .swatch-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       6. HERO + INTERACTIVE 3D WEBGL STAGE
+       ===================================================================== */
+    .hero {
+      padding: 20px 0 44px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 26px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--c1);
+      background: color-mix(in srgb, var(--c1) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--c1) 38%, transparent);
+      margin-bottom: 14px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c3);
+      box-shadow: 0 0 10px var(--c3);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.5; }
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(2.15rem, 6vw, 3.85rem);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .hero-desc {
+      color: var(--muted);
+      font-size: 0.98rem;
+      max-width: 520px;
+      margin-bottom: 22px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .hero-mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 460px;
+    }
+    .mini-stat {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+    .mini-stat strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      color: var(--c1);
+    }
+    .mini-stat span {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    /* 3D Stage Card */
+    .stage-card {
+      padding: 14px;
+      border-radius: 24px;
+      position: relative;
+      border: 1px solid color-mix(in srgb, var(--c1) 30%, rgba(255,255,255,0.12));
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 40px color-mix(in srgb, var(--c2) 14%, transparent);
+    }
+
+    .stage-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 6px 10px;
+      font-size: 0.76rem;
+    }
+
+    .hud-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      height: 330px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: radial-gradient(circle at center, rgba(22, 18, 50, 0.85) 0%, #04040c 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      touch-action: none;
+      cursor: grab;
+    }
+    .stage-viewport:active { cursor: grabbing; }
+
+    #three-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .stage-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: rgba(5, 5, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .stage-status-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      background: linear-gradient(90deg, var(--c2), var(--c1));
+      color: #050510;
+      display: none;
+      pointer-events: none;
+    }
+    .stage-status-badge.show { display: inline-block; }
+
+    /* Control Dock */
+    .control-dock {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .model-pills {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .model-pill {
+      padding: 9px 10px;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    .model-pill:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.3); }
+    .model-pill.active {
+      color: #050510;
+      background: linear-gradient(100deg, var(--c1), var(--c3));
+      border-color: transparent;
+      box-shadow: 0 0 18px color-mix(in srgb, var(--c1) 40%, transparent);
+    }
+
+    .fx-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .fx-btn {
+      flex: 1 1 calc(33.33% - 7px);
+      min-width: 96px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      transition: all 0.2s ease;
+    }
+    .fx-btn:hover { border-color: var(--c1); }
+    .fx-btn.active {
+      background: color-mix(in srgb, var(--c2) 26%, transparent);
+      border-color: var(--c2);
+      color: #fff;
+      box-shadow: 0 0 16px color-mix(in srgb, var(--c2) 45%, transparent);
+    }
+
+    /* =====================================================================
+       7. KINETIC MULTI-COLOR MARQUEE STRIP
+       ===================================================================== */
+    .marquee-wrap {
+      overflow: hidden;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(90deg,
+        color-mix(in srgb, var(--c1) 14%, transparent),
+        color-mix(in srgb, var(--c2) 14%, transparent),
+        color-mix(in srgb, var(--c3) 14%, transparent));
+      padding: 13px 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 36px;
+      animation: marqueeScroll 24s linear infinite;
+    }
+
+    .marquee-item {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .marquee-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--c1);
+      box-shadow: 0 0 10px var(--c1);
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* =====================================================================
+       8. 3D HOLOGRAPHIC PRODUCT CATALOG
+       ===================================================================== */
+    .section {
+      padding: 64px 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(1.75rem, 4.2vw, 2.65rem);
+      line-height: 1.08;
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-tab {
+      padding: 9px 15px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    .filter-tab.active {
+      background: linear-gradient(100deg, var(--c1), var(--c2));
+      color: #050510;
+      border-color: transparent;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .product-card {
+      position: relative;
+      padding: 20px;
+      border-radius: 22px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, border-color 0.25s ease;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .product-card:hover {
+      border-color: color-mix(in srgb, var(--c1) 60%, transparent);
+    }
+
+    /* Multi-color holographic foil sheen */
+    .product-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        color-mix(in srgb, var(--c1) 24%, transparent) 0%,
+        color-mix(in srgb, var(--c2) 18%, transparent) 35%,
+        color-mix(in srgb, var(--c3) 12%, transparent) 55%,
+        transparent 75%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .product-card:hover::before { opacity: 1; }
+
+    .card-body, .card-foot {
+      position: relative;
+      z-index: 2;
+      transform: translateZ(18px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .card-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .card-visual {
+      height: 142px;
+      border-radius: 16px;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, 0.06), rgba(4, 4, 14, 0.72));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .product-svg {
+      width: 86px;
+      height: 86px;
+      filter: drop-shadow(0 0 16px rgba(0, 245, 255, 0.35));
+      animation: floatSvg 4s ease-in-out infinite;
+    }
+    @keyframes floatSvg {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(4deg); }
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.15rem;
+      margin-bottom: 6px;
+    }
+
+    .card-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .color-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .color-dot.selected {
+      border-color: #fff;
+      transform: scale(1.18);
+    }
+
+    .card-foot {
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .price-inr {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.2rem;
+    }
+
+    .add-btn {
+      padding: 10px 15px;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      color: #050510;
+      background: linear-gradient(100deg, var(--c1), var(--c3));
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .add-btn:hover { transform: scale(1.04); filter: brightness(1.08); }
+
+    /* =====================================================================
+       9. ANIMATED LIVE METRICS & FLOATING CSS 3D WIREFRAME SHAPES
+       ===================================================================== */
+    .metrics-panel {
+      position: relative;
+      padding: 30px 22px;
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid color-mix(in srgb, var(--c2) 35%, rgba(255,255,255,0.12));
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .metric-box {
+      padding: 18px 16px;
+      border-radius: 16px;
+      background: rgba(6, 6, 18, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .metric-val {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: clamp(1.65rem, 4vw, 2.35rem);
+      line-height: 1.1;
+    }
+
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* CSS 3D Floating Wireframe Cube */
+    .css-cube-wrap {
+      position: absolute;
+      top: 22px;
+      right: 26px;
+      width: 54px;
+      height: 54px;
+      perspective: 240px;
+      pointer-events: none;
+      opacity: 0.8;
+    }
+    .css-cube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: spin3dCube 9s linear infinite;
+    }
+    .css-face {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border: 1.5px solid var(--c1);
+      background: color-mix(in srgb, var(--c1) 8%, transparent);
+      box-shadow: inset 0 0 12px color-mix(in srgb, var(--c2) 25%, transparent);
+    }
+    .cf-1 { transform: rotateY(0deg) translateZ(27px); }
+    .cf-2 { transform: rotateY(180deg) translateZ(27px); }
+    .cf-3 { transform: rotateY(90deg) translateZ(27px); }
+    .cf-4 { transform: rotateY(-90deg) translateZ(27px); }
+    .cf-5 { transform: rotateX(90deg) translateZ(27px); }
+    .cf-6 { transform: rotateX(-90deg) translateZ(27px); }
+
+    @keyframes spin3dCube {
+      0% { transform: rotateX(0) rotateY(0) rotateZ(0); }
+      100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(180deg); }
+    }
+
+    /* =====================================================================
+       10. FAQ ACCORDION
+       ===================================================================== */
+    .faq-list {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      border-radius: 16px;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      overflow: hidden;
+    }
+
+    .faq-btn {
+      width: 100%;
+      padding: 18px 20px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .faq-plus {
+      font-size: 1.4rem;
+      line-height: 1;
+      color: var(--c1);
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+    }
+    .faq-item.open .faq-plus { transform: rotate(45deg); color: var(--c2); }
+
+    .faq-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.28s ease;
+    }
+    .faq-item.open .faq-body { grid-template-rows: 1fr; }
+
+    .faq-inner {
+      overflow: hidden;
+      padding: 0 20px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .faq-item.open .faq-inner { padding-bottom: 18px; }
+
+    /* =====================================================================
+       11. SLIDE-OUT CART DRAWER & PROMO CODE
+       ===================================================================== */
+    .cart-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(3, 3, 12, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+    }
+    .cart-overlay.open { display: block; }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 95;
+      width: 100%;
+      max-width: 410px;
+      height: 100%;
+      background: var(--panel-strong);
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .cart-drawer.open { transform: translateX(0); }
+
+    .cart-head {
+      padding: 18px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cart-row {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .qty-btn:hover { background: var(--c1); color: #050510; }
+
+    .cart-foot {
+      padding: 16px 20px 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(5, 5, 16, 0.85);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .promo-row {
+      display: flex;
+      gap: 8px;
+    }
+    .promo-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+    }
+    .promo-input:focus { outline: none; border-color: var(--c1); }
+
+    .promo-btn {
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .promo-btn:hover { border-color: var(--c3); color: var(--c3); }
+
+    .totals-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.86rem;
+    }
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+    .total-line.grand {
+      font-family: var(--font-display);
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: var(--text);
+      padding-top: 6px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.15);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 100;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.84rem;
+      color: #050510;
+      background: linear-gradient(95deg, var(--c1), var(--c3));
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 32px 0;
+      background: rgba(5, 5, 14, 0.75);
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* =====================================================================
+       12. RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (min-width: 640px) {
+      .stage-viewport { height: 410px; }
+      .model-pills { grid-template-columns: repeat(4, 1fr); }
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-inner { flex-direction: row; }
+    }
+
+    @media (min-width: 960px) {
+      .nav-links { display: flex; }
+      .menu-btn { display: none; }
+      .hero-grid { grid-template-columns: 5fr 7fr; gap: 36px; }
+      .stage-viewport { height: 470px; }
+      .section-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+      .product-grid { grid-template-columns: repeat(3, 1fr); }
+      .metrics-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Multi-Color Aurora Background -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+  </div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <!-- ==================== STICKY NAVBAR ==================== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <div class="brand-icon">V</div>
+        <div>
+          <div class="brand-title grad-text">VOLTIX LAB</div>
+          <div class="brand-sub">Future Tech India</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#stage">3D Lab</a>
+        <a href="#catalog">Drops</a>
+        <a href="#metrics">Tech Specs</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="open-cart-btn" class="cart-trigger" type="button" aria-label="Open Cart">
+          <span>Cart</span>
+          <span id="cart-badge" class="cart-badge">0</span>
+        </button>
+        <button id="open-menu-btn" class="menu-btn" type="button" aria-label="Open Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Menu Drawer -->
+  <div id="mobile-drawer" class="mobile-drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="brand-title grad-text">VOLTIX LAB</span>
+      <button id="close-menu-btn" type="button" style="font-size:1.6rem;padding:6px 12px;">✕</button>
+    </div>
+    <a href="#stage" class="mob-link">3D Lab</a>
+    <a href="#catalog" class="mob-link">Hardware Drops</a>
+    <a href="#metrics" class="mob-link">Tech Specs</a>
+    <a href="#faq" class="mob-link">FAQ</a>
+  </div>
+
+  <!-- ==================== LIVE MULTI-COLOR THEME BAR ==================== -->
+  <div class="container theme-bar-wrap" id="top">
+    <div class="theme-bar">
+      <span class="theme-label">Live Neon Theme</span>
+      <div class="theme-pills" id="theme-pills">
+        <button type="button" class="theme-pill active" data-theme="cyber">
+          <span class="swatch-dot" style="background:linear-gradient(135deg,#00f5ff,#ff00aa,#b8ff00)"></span>Cyber Neon
+        </button>
+        <button type="button" class="theme-pill" data-theme="solar">
+          <span class="swatch-dot" style="background:linear-gradient(135deg,#ff5e00,#ffd000,#ff0055)"></span>Solar Plasma
+        </button>
+        <button type="button" class="theme-pill" data-theme="berry">
+          <span class="swatch-dot" style="background:linear-gradient(135deg,#ff2a85,#7b2cbf,#00ffcc)"></span>Hyper Berry
+        </button>
+        <button type="button" class="theme-pill" data-theme="aurora">
+          <span class="swatch-dot" style="background:linear-gradient(135deg,#00ff88,#00c3ff,#ff4d6d)"></span>Aurora Prism
+        </button>
+        <button type="button" class="theme-pill" data-theme="rainbow">
+          <span class="swatch-dot" style="background:conic-gradient(#ff0055,#ffd000,#00ff88,#00c3ff,#ff00aa,#ff0055)"></span>Rainbow Overdrive
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HERO + CRAZY 3D WEBGL STAGE ==================== -->
+  <main>
+    <section id="stage" class="hero">
+      <div class="container hero-grid">
+        <!-- Left Copy -->
+        <div>
+          <div class="eyebrow"><span class="pulse-dot"></span> Series 05 • Interactive 3D Lab</div>
+          <h1 class="hero-title">
+            HYPER-COLOR <span class="grad-text">3D HARDWARE</span> FOR THE NEXT WAVE.
+          </h1>
+          <p class="hero-desc">
+            Spatial audio, kinetic desk-tech, and neon wearables engineered in India. Drag the live WebGL prototypes, tap for a 3D shockwave, explode the internals, or engage Warp Speed.
+          </p>
+          <div class="hero-ctas">
+            <a href="#catalog" class="btn-primary">SHOP DROPS</a>
+            <button id="hero-add-btn" type="button" class="btn-ghost">+ Add Active 3D Unit</button>
+          </div>
+          <div class="hero-mini-stats">
+            <div class="mini-stat"><strong>12ms</strong><span>Zero-Lag Sync</span></div>
+            <div class="mini-stat"><strong>48dB</strong><span>Hybrid ANC</span></div>
+            <div class="mini-stat"><strong>VOLT20</strong><span>20% Off Code</span></div>
+          </div>
+        </div>
+
+        <!-- Right 3D Stage -->
+        <div class="glass stage-card">
+          <div class="stage-hud">
+            <div class="hud-title">
+              <span class="pulse-dot"></span>
+              <span id="hud-model-name">FLUX CORE X1</span>
+            </div>
+            <span style="color:var(--muted);">Drag 360° • Tap for Shockwave</span>
+          </div>
+
+          <div id="stage-viewport" class="stage-viewport">
+            <canvas id="three-canvas"></canvas>
+            <div class="stage-hint">WebGL 3D • Touch &amp; Mouse Ready</div>
+            <div id="stage-badge" class="stage-status-badge">WARP SPEED</div>
+          </div>
+
+          <!-- Control Dock -->
+          <div class="control-dock">
+            <div class="model-pills" id="model-pills">
+              <button type="button" class="model-pill active" data-model="flux">01 FLUX CORE</button>
+              <button type="button" class="model-pill" data-model="knot">02 HYPER KNOT</button>
+              <button type="button" class="model-pill" data-model="orb">03 SONIC ORB</button>
+              <button type="button" class="model-pill" data-model="vortex">04 PRISM VORTEX</button>
+            </div>
+
+            <div class="fx-buttons">
+              <button type="button" id="btn-explode" class="fx-btn">Explode</button>
+              <button type="button" id="btn-warp" class="fx-btn">Warp Speed</button>
+              <button type="button" id="btn-rainbow" class="fx-btn">Rainbow</button>
+              <button type="button" id="btn-synth" class="fx-btn">Synth FX: Off</button>
+              <button type="button" id="btn-lite" class="fx-btn">Lite Mode: Off</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== KINETIC MARQUEE STRIP ==================== -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee-track">
+        <span class="marquee-item">USE CODE VOLT20 FOR 20% OFF <span class="marquee-dot"></span></span>
+        <span class="marquee-item">PAN-INDIA EXPRESS SHIPPING <span class="marquee-dot"></span></span>
+        <span class="marquee-item">2-YEAR INSTANT SWAP WARRANTY <span class="marquee-dot"></span></span>
+        <span class="marquee-item">UPI &amp; WHATSAPP INSTANT CHECKOUT <span class="marquee-dot"></span></span>
+        <span class="marquee-item">LIMITED NUMBERED HARDWARE DROPS <span class="marquee-dot"></span></span>
+        <span class="marquee-item">USE CODE VOLT20 FOR 20% OFF <span class="marquee-dot"></span></span>
+        <span class="marquee-item">PAN-INDIA EXPRESS SHIPPING <span class="marquee-dot"></span></span>
+        <span class="marquee-item">2-YEAR INSTANT SWAP WARRANTY <span class="marquee-dot"></span></span>
+        <span class="marquee-item">UPI &amp; WHATSAPP INSTANT CHECKOUT <span class="marquee-dot"></span></span>
+        <span class="marquee-item">LIMITED NUMBERED HARDWARE DROPS <span class="marquee-dot"></span></span>
+      </div>
+    </div>
+
+    <!-- ==================== 3D HOLOGRAPHIC PRODUCT CATALOG ==================== -->
+    <section id="catalog" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--c1);margin-bottom:6px;">Series 05 Collection</div>
+            <h2 class="section-title">HOLOGRAPHIC <span class="grad-text">DROPS</span></h2>
+          </div>
+
+          <div class="filter-tabs" id="filter-tabs">
+            <button type="button" class="filter-tab active" data-cat="All">All</button>
+            <button type="button" class="filter-tab" data-cat="Audio">Audio</button>
+            <button type="button" class="filter-tab" data-cat="Lighting">Lighting</button>
+            <button type="button" class="filter-tab" data-cat="Desk Tech">Desk Tech</button>
+            <button type="button" class="filter-tab" data-cat="Wearables">Wearables</button>
+          </div>
+        </div>
+
+        <div id="product-grid" class="product-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== LIVE METRICS & 3D WIREFRAME STRIP ==================== -->
+    <section id="metrics" class="section" style="padding-top:10px;">
+      <div class="container">
+        <div class="glass metrics-panel">
+          <!-- Floating CSS 3D Wireframe Cube -->
+          <div class="css-cube-wrap" aria-hidden="true">
+            <div class="css-cube">
+              <div class="css-face cf-1"></div>
+              <div class="css-face cf-2"></div>
+              <div class="css-face cf-3"></div>
+              <div class="css-face cf-4"></div>
+              <div class="css-face cf-5"></div>
+              <div class="css-face cf-6"></div>
+            </div>
+          </div>
+
+          <div style="max-width:560px;position:relative;z-index:2;">
+            <div style="font-size:0.74rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--c2);margin-bottom:6px;">Acoustic &amp; Kinetic Telemetry</div>
+            <h2 class="section-title">BUILT FOR <span class="grad-text">OVERDRIVE</span></h2>
+            <p style="color:var(--muted);margin-top:8px;font-size:0.92rem;">
+              Every VOLTIX LAB unit is lab-calibrated for sub-millisecond latency, IP68 armor, and multi-day battery endurance.
+            </p>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-val" style="color:var(--c1);"><span class="counter" data-target="12">0</span>ms</div>
+              <div class="metric-label">Ultra-Low Latency</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" style="color:var(--c2);"><span class="counter" data-target="68">0</span>hrs</div>
+              <div class="metric-label">Total Battery Life</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" style="color:var(--c3);"><span class="counter" data-target="48">0</span>dB</div>
+              <div class="metric-label">Adaptive Hybrid ANC</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val">IP<span class="counter" data-target="68">0</span></div>
+              <div class="metric-label">Water &amp; Dust Shield</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FAQ ACCORDION ==================== -->
+    <section id="faq" class="section">
+      <div class="container">
+        <div style="text-align:center;margin-bottom:28px;">
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--c3);margin-bottom:6px;">Buyer Support</div>
+          <h2 class="section-title">FREQUENT <span class="grad-text">QUESTIONS</span></h2>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-btn">How fast is delivery across India? <span class="faq-plus">+</span></button>
+            <div class="faq-body"><div class="faq-inner">All in-stock drops ship within 24 hours from our Mumbai and Bengaluru fulfillment hubs. Metro cities receive delivery in 2–3 days; pan-India takes 3–5 days.</div></div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-btn">How do I use promo code VOLT20? <span class="faq-plus">+</span></button>
+            <div class="faq-body"><div class="faq-inner">Add any hardware drop to your cart, open the slide-out Cart drawer, type VOLT20 in the promo box, and click Apply to unlock an instant 20% discount before WhatsApp checkout.</div></div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-btn">Can I pay via UPI or Cash on Delivery? <span class="faq-plus">+</span></button>
+            <div class="faq-body"><div class="faq-inner">Yes. Tap "Order via WhatsApp" inside the cart drawer to send your pre-filled order summary directly to our team for instant UPI, card, or COD confirmation.</div></div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-btn">What does the 2-year warranty cover? <span class="faq-plus">+</span></button>
+            <div class="faq-body"><div class="faq-inner">Every VOLTIX LAB product includes a 2-year instant replacement warranty covering drivers, LED matrices, battery cells, and chassis hardware with zero repair wait times.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="brand-icon" style="width:30px;height:30px;font-size:0.95rem;">V</span>
+        <strong style="color:var(--text);font-family:var(--font-display);">VOLTIX LAB</strong>
+        <span>© 2026 Futuristic Tech India</span>
+      </div>
+      <div style="display:flex;gap:18px;">
+        <a href="#stage">3D Lab</a>
+        <a href="#catalog">Drops</a>
+        <a href="#metrics">Specs</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SLIDE-OUT CART DRAWER ==================== -->
+  <div id="cart-overlay" class="cart-overlay"></div>
+  <aside id="cart-drawer" class="cart-drawer" aria-label="Shopping Cart">
+    <div class="cart-head">
+      <div>
+        <h3 style="font-family:var(--font-display);font-weight:900;font-size:1.15rem;">YOUR CART</h3>
+        <span style="font-size:0.74rem;color:var(--muted);">Use code <strong style="color:var(--c3);">VOLT20</strong> for 20% off</span>
+      </div>
+      <button id="close-cart-btn" type="button" style="font-size:1.3rem;padding:6px 10px;">✕</button>
+    </div>
+
+    <div id="cart-items" class="cart-items"></div>
+
+    <div class="cart-foot">
+      <div class="promo-row">
+        <input id="promo-input" class="promo-input" type="text" placeholder="Promo code (VOLT20)" />
+        <button id="apply-promo-btn" class="promo-btn" type="button">APPLY</button>
+      </div>
+      <div id="promo-msg" style="font-size:0.75rem;min-height:16px;color:var(--c3);"></div>
+
+      <div class="totals-box">
+        <div class="total-line"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+        <div class="total-line" id="discount-line" style="display:none;color:var(--c3);"><span>Discount (VOLT20 -20%)</span><span id="cart-discount">-₹0</span></div>
+        <div class="total-line grand"><span>Total</span><span id="cart-total">₹0</span></div>
+      </div>
+
+      <a id="wa-checkout-btn" href="https://wa.me/919999999999?text=Hi%20VOLTIX%20LAB" target="_blank" rel="noopener noreferrer" class="btn-primary" style="width:100%;">
+        ORDER VIA WHATSAPP
+      </a>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast">Added to cart</div>
+
+  <!-- ==================== ES MODULE SCRIPT (THREE.JS + APP) ==================== -->
+  <script type="module">
+    import * as THREE from 'three';
+
+    // =========================================================================
+    // 1. MULTI-COLOR THEMES & WEB AUDIO SYNTH FX
+    // =========================================================================
+    const THEMES = {
+      cyber:   { c1: '#00f5ff', c2: '#ff00aa', c3: '#b8ff00', c4: '#7000ff', bg: '#070615' },
+      solar:   { c1: '#ff5e00', c2: '#ffd000', c3: '#ff0055', c4: '#8a2be2', bg: '#12070c' },
+      berry:   { c1: '#ff2a85', c2: '#7b2cbf', c3: '#00ffcc', c4: '#ffe600', bg: '#0c0617' },
+      aurora:  { c1: '#00ff88', c2: '#00c3ff', c3: '#ff4d6d', c4: '#5e60ce', bg: '#050e14' },
+      rainbow: { c1: '#00f5ff', c2: '#ff00aa', c3: '#b8ff00', c4: '#ffd000', bg: '#070615' },
+    };
+
+    let activeThemeKey = 'cyber';
+    let isRainbow = false;
+    let isExploded = false;
+    let isWarp = false;
+    let isSynthOn = false;
+    let isLiteMode = false;
+    let audioCtx = null;
+
+    function playSynth(freq = 520, endFreq = 880, duration = 0.14, type = 'triangle') {
+      if (!isSynthOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, audioCtx.currentTime + duration);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) { /* Ignore audio errors */ }
+    }
+
+    function applyTheme(key) {
+      activeThemeKey = key;
+      const t = THEMES[key] || THEMES.cyber;
+      const root = document.documentElement;
+      root.style.setProperty('--c1', t.c1);
+      root.style.setProperty('--c2', t.c2);
+      root.style.setProperty('--c3', t.c3);
+      root.style.setProperty('--c4', t.c4);
+      root.style.setProperty('--bg', t.bg);
+
+      isRainbow = (key === 'rainbow');
+      document.getElementById('btn-rainbow').classList.toggle('active', isRainbow);
+
+      document.querySelectorAll('.theme-pill').forEach((p) => {
+        p.classList.toggle('active', p.dataset.theme === key);
+      });
+
+      updateThreeColors(t.c1, t.c2, t.c3);
+      playSynth(440, 740, 0.12, 'sine');
+    }
+
+    // =========================================================================
+    // 2. THREE.JS INTERACTIVE 3D ENGINE (4 MODELS + SHOCKWAVE + WARP)
+    // =========================================================================
+    const viewport = document.getElementById('stage-viewport');
+    const canvas = document.getElementById('three-canvas');
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, (viewport.clientWidth || 320) / (viewport.clientHeight || 330), 0.1, 120);
+    camera.position.set(0, 0, 6.4);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(viewport.clientWidth || 320, viewport.clientHeight || 330, false);
+
+    // Lights
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    dirLight.position.set(5, 6, 7);
+    scene.add(dirLight);
+
+    const light1 = new THREE.PointLight(0x00f5ff, 3.2, 24);
+    light1.position.set(-4, 3, 4);
+    scene.add(light1);
+
+    const light2 = new THREE.PointLight(0xff00aa, 3.0, 24);
+    light2.position.set(4, -3, 4);
+    scene.add(light2);
+
+    const light3 = new THREE.PointLight(0xb8ff00, 2.2, 22);
+    light3.position.set(0, 4, -3);
+    scene.add(light3);
+
+    // 800-Particle Colorful Starfield (Lite Mode toggles drawRange)
+    const MAX_STARS = 800;
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(MAX_STARS * 3);
+    const starCol = new Float32Array(MAX_STARS * 3);
+    const paletteCols = [new THREE.Color('#00f5ff'), new THREE.Color('#ff00aa'), new THREE.Color('#b8ff00'), new THREE.Color('#ffffff')];
+
+    for (let i = 0; i < MAX_STARS; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 28;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 22;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 40 - 5;
+      const c = paletteCols[i % paletteCols.length];
+      starCol[i * 3] = c.r; starCol[i * 3 + 1] = c.g; starCol[i * 3 + 2] = c.b;
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
+    const starMat = new THREE.PointsMaterial({ size: 0.085, vertexColors: true, transparent: true, opacity: 0.85 });
+    const starField = new THREE.Points(starGeo, starMat);
+    scene.add(starField);
+
+    // Shockwave Ring + Burst Particles
+    const shockwaves = [];
+    const bursts = [];
+
+    function triggerShockwave() {
+      const col = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--c1').trim() || '#00f5ff');
+      const ringGeo = new THREE.RingGeometry(0.35, 0.52, 48);
+      const ringMat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide, transparent: true, opacity: 0.95 });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.userData = { age: 0 };
+      scene.add(ring);
+      shockwaves.push(ring);
+
+      // Particle burst
+      const count = isLiteMode ? 24 : 56;
+      const bGeo = new THREE.BufferGeometry();
+      const bPos = new Float32Array(count * 3);
+      const bVel = [];
+      for (let i = 0; i < count; i++) {
+        bPos[i * 3] = 0; bPos[i * 3 + 1] = 0; bPos[i * 3 + 2] = 0;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const spd = 0.07 + Math.random() * 0.14;
+        bVel.push(new THREE.Vector3(
+          Math.sin(phi) * Math.cos(theta) * spd,
+          Math.sin(phi) * Math.sin(theta) * spd,
+          Math.cos(phi) * spd
+        ));
+      }
+      bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
+      const bMat = new THREE.PointsMaterial({ color: col, size: 0.11, transparent: true, opacity: 1 });
+      const pts = new THREE.Points(bGeo, bMat);
+      pts.userData = { vel: bVel, age: 0 };
+      scene.add(pts);
+      bursts.push(pts);
+
+      pulseScale = 1.18;
+      playSynth(280, 980, 0.18, 'sawtooth');
+    }
+
+    // Active 3D Model Group
+    let activeGroup = null;
+    let currentModelKey = 'flux';
+    let pulseScale = 1.0;
+
+    function tagMesh(mesh, explodeVec, spin = { x: 0, y: 0, z: 0 }, role = 'primary') {
+      mesh.userData.basePos = mesh.position.clone();
+      mesh.userData.explodePos = explodeVec.clone();
+      mesh.userData.spin = spin;
+      mesh.userData.role = role;
+      return mesh;
+    }
+
+    function buildModel(key) {
+      currentModelKey = key;
+      if (activeGroup) scene.remove(activeGroup);
+      activeGroup = new THREE.Group();
+      activeGroup.scale.set(0.01, 0.01, 0.01); // Smooth pop-in transition
+
+      const t = THEMES[activeThemeKey] || THEMES.cyber;
+      const col1 = new THREE.Color(t.c1);
+      const col2 = new THREE.Color(t.c2);
+      const col3 = new THREE.Color(t.c3);
+
+      const mat1 = new THREE.MeshStandardMaterial({ color: col1, emissive: col1, emissiveIntensity: 0.45, metalness: 0.75, roughness: 0.18 });
+      const mat2 = new THREE.MeshStandardMaterial({ color: col2, emissive: col2, emissiveIntensity: 0.45, metalness: 0.75, roughness: 0.2 });
+      const mat3 = new THREE.MeshStandardMaterial({ color: col3, emissive: col3, emissiveIntensity: 0.4, metalness: 0.7, roughness: 0.22 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x121528, metalness: 0.92, roughness: 0.18 });
+      const wire1 = new THREE.MeshBasicMaterial({ color: col1, wireframe: true, transparent: true, opacity: 0.55 });
+      const wire2 = new THREE.MeshBasicMaterial({ color: col2, wireframe: true, transparent: true, opacity: 0.55 });
+
+      if (key === 'flux') {
+        // 1. FLUX CORE X1: Multi-axis gyroscope rings + faceted crystal core + plasma moons + wireframe shell
+        const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.95, 0), mat1);
+        tagMesh(crystal, new THREE.Vector3(0, 0, 0), { x: 0.008, y: 0.016, z: 0 }, 'c1');
+        activeGroup.add(crystal);
+
+        const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(1.32, 1), wire2);
+        tagMesh(shell, new THREE.Vector3(0, 0.5, 0), { x: -0.005, y: -0.009, z: 0.003 }, 'c2');
+        activeGroup.add(shell);
+
+        const r1 = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.045, 16, 80), mat2);
+        r1.rotation.x = Math.PI / 3;
+        tagMesh(r1, new THREE.Vector3(0.5, 0.7, 0.3), { x: 0.016, y: 0.01, z: 0.005 }, 'c2');
+        activeGroup.add(r1);
+
+        const r2 = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.035, 16, 80), mat3);
+        r2.rotation.y = Math.PI / 3;
+        tagMesh(r2, new THREE.Vector3(-0.5, -0.7, -0.3), { x: -0.012, y: 0.015, z: -0.006 }, 'c3');
+        activeGroup.add(r2);
+
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const moon = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 16), i % 2 === 0 ? mat1 : mat3);
+          moon.position.set(Math.cos(a) * 2.2, Math.sin(a) * 0.9, Math.sin(a * 2) * 0.8);
+          tagMesh(moon, moon.position.clone().multiplyScalar(1.65), { x: 0.02, y: 0.02, z: 0 }, i % 2 === 0 ? 'c1' : 'c3');
+          activeGroup.add(moon);
+        }
+      } else if (key === 'knot') {
+        // 2. HYPER KNOT Z9: Iridescent TorusKnot + 3 tilted neon halos + floating spikes
+        const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.92, 0.28, 128, 22), darkMat);
+        tagMesh(knot, new THREE.Vector3(0, 0, 0), { x: 0.005, y: 0.012, z: 0.004 }, 'dark');
+        activeGroup.add(knot);
+
+        const knotWire = new THREE.Mesh(new THREE.TorusKnotGeometry(0.95, 0.29, 72, 12), wire1);
+        tagMesh(knotWire, new THREE.Vector3(0, 0, 0), { x: 0.005, y: 0.012, z: 0.004 }, 'c1');
+        activeGroup.add(knotWire);
+
+        [0, 1, 2].forEach((idx) => {
+          const halo = new THREE.Mesh(new THREE.TorusGeometry(1.75 + idx * 0.22, 0.032, 12, 72), idx === 0 ? mat1 : idx === 1 ? mat2 : mat3);
+          halo.rotation.set(idx * 0.9, idx * 0.7, 0);
+          tagMesh(halo, new THREE.Vector3((idx - 1) * 0.8, (idx - 1) * 0.5, 0.3), { x: 0.01 * (idx + 1), y: -0.012, z: 0.006 }, idx === 0 ? 'c1' : idx === 1 ? 'c2' : 'c3');
+          activeGroup.add(halo);
+        });
+
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const spike = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.48, 6), i % 2 === 0 ? mat2 : mat3);
+          spike.position.set(Math.cos(a) * 2.15, Math.sin(a) * 1.1, Math.cos(a * 2) * 0.6);
+          spike.rotation.z = a;
+          tagMesh(spike, spike.position.clone().multiplyScalar(1.6), { x: 0.02, y: 0.03, z: 0.01 }, i % 2 === 0 ? 'c2' : 'c3');
+          activeGroup.add(spike);
+        }
+      } else if (key === 'orb') {
+        // 3. SONIC ORB PRO: Pulsing icosahedron core + floating magnetic armor plates + concentric wave rings
+        const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05, 1), mat2);
+        tagMesh(core, new THREE.Vector3(0, 0, 0), { x: 0.006, y: 0.012, z: 0 }, 'c2');
+        activeGroup.add(core);
+
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const plate = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.38, 0.12), darkMat);
+          plate.position.set(Math.cos(a) * 1.55, Math.sin(a) * 0.65, Math.sin(a) * 1.2);
+          plate.lookAt(0, 0, 0);
+          tagMesh(plate, plate.position.clone().multiplyScalar(1.75), { x: 0, y: 0.008, z: 0 }, 'dark');
+          activeGroup.add(plate);
+        }
+
+        [1.55, 1.9, 2.25].forEach((rad, i) => {
+          const wave = new THREE.Mesh(new THREE.TorusGeometry(rad, 0.028, 12, 72), i === 0 ? mat1 : i === 1 ? mat3 : wire1);
+          wave.rotation.x = Math.PI / 2;
+          wave.position.y = (i - 1) * 0.42;
+          tagMesh(wave, new THREE.Vector3(0, (i - 1) * 1.25, 0), { x: 0, y: 0, z: 0.015 * (i + 1) }, i === 1 ? 'c3' : 'c1');
+          activeGroup.add(wave);
+        });
+      } else {
+        // 4. PRISM VORTEX: Spinning double-helix of 26 multi-colored cubes, octahedrons & nodes
+        const count = 26;
+        for (let i = 0; i < count; i++) {
+          const tNorm = i / (count - 1);
+          const y = (tNorm - 0.5) * 3.4;
+          const angle = tNorm * Math.PI * 4;
+          const strand = i % 2 === 0 ? 1 : -1;
+          const x = Math.cos(angle) * 1.25 * strand;
+          const z = Math.sin(angle) * 1.25 * strand;
+
+          const geo = i % 3 === 0 ? new THREE.OctahedronGeometry(0.22, 0) : new THREE.BoxGeometry(0.26, 0.26, 0.26);
+          const m = i % 3 === 0 ? mat1 : i % 3 === 1 ? mat2 : mat3;
+          const node = new THREE.Mesh(geo, m);
+          node.position.set(x, y, z);
+          tagMesh(node, new THREE.Vector3(x * 2.0, y * 1.35, z * 2.0), { x: 0.025, y: 0.03, z: 0.015 }, i % 3 === 0 ? 'c1' : i % 3 === 1 ? 'c2' : 'c3');
+          activeGroup.add(node);
+        }
+        const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.6, 12), wire1);
+        tagMesh(spine, new THREE.Vector3(0, 0, 0), { x: 0, y: 0.02, z: 0 }, 'c1');
+        activeGroup.add(spine);
+      }
+
+      scene.add(activeGroup);
+    }
+
+    function updateThreeColors(hex1, hex2, hex3) {
+      const c1 = new THREE.Color(hex1);
+      const c2 = new THREE.Color(hex2);
+      const c3 = new THREE.Color(hex3);
+      light1.color.copy(c1);
+      light2.color.copy(c2);
+      light3.color.copy(c3);
+
+      if (!activeGroup) return;
+      activeGroup.children.forEach((mesh) => {
+        const role = mesh.userData.role;
+        if (!mesh.material) return;
+        const target = role === 'c1' ? c1 : role === 'c2' ? c2 : role === 'c3' ? c3 : null;
+        if (!target) return;
+        mesh.material.color.copy(target);
+        if (mesh.material.emissive) mesh.material.emissive.copy(target);
+      });
+    }
+
+    // Pointer Drag + Tap Shockwave + Subtle Parallax
+    let isDragging = false;
+    let pointerDownPos = { x: 0, y: 0 };
+    let prevPointer = { x: 0, y: 0 };
+    let targetRot = { x: 0.22, y: 0.4 };
+    let currentRot = { x: 0.22, y: 0.4 };
+    let parallax = { x: 0, y: 0 };
+
+    const handleDown = (x, y) => {
+      isDragging = true;
+      pointerDownPos = { x, y };
+      prevPointer = { x, y };
+    };
+    const handleMove = (x, y) => {
+      const rect = viewport.getBoundingClientRect();
+      parallax.x = ((x - rect.left) / rect.width - 0.5) * 0.45;
+      parallax.y = ((y - rect.top) / rect.height - 0.5) * 0.35;
+      if (!isDragging) return;
+      targetRot.y += (x - prevPointer.x) * 0.011;
+      targetRot.x = Math.max(-1.4, Math.min(1.4, targetRot.x + (y - prevPointer.y) * 0.011));
+      prevPointer = { x, y };
+    };
+    const handleUp = (x, y) => {
+      if (isDragging) {
+        const dist = Math.hypot(x - pointerDownPos.x, y - pointerDownPos.y);
+        if (dist < 8) triggerShockwave();
+      }
+      isDragging = false;
+    };
+
+    canvas.addEventListener('mousedown', (e) => handleDown(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', (e) => handleUp(e.clientX, e.clientY));
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) handleDown(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) handleMove(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    canvas.addEventListener('touchend', (e) => {
+      const t = e.changedTouches[0];
+      handleUp(t ? t.clientX : pointerDownPos.x, t ? t.clientY : pointerDownPos.y);
+    });
+
+    // Resize Handler
+    window.addEventListener('resize', () => {
+      const w = viewport.clientWidth || 320;
+      const h = viewport.clientHeight || 330;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(w, h, false);
+    });
+
+    // Animation Loop
+    const clock = new THREE.Clock();
+    let rainbowHue = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const speed = isWarp ? 4.2 : 1.0;
+
+      // Rainbow Overdrive Live Hue Cycling
+      if (isRainbow) {
+        rainbowHue = (rainbowHue + dt * 55) % 360;
+        const h1 = `hsl(${rainbowHue}, 100%, 55%)`;
+        const h2 = `hsl(${(rainbowHue + 120) % 360}, 100%, 58%)`;
+        const h3 = `hsl(${(rainbowHue + 240) % 360}, 100%, 55%)`;
+        const root = document.documentElement;
+        root.style.setProperty('--c1', h1);
+        root.style.setProperty('--c2', h2);
+        root.style.setProperty('--c3', h3);
+        updateThreeColors(h1, h2, h3);
+      }
+
+      if (!isDragging) targetRot.y += 0.006 * speed;
+      currentRot.x += (targetRot.x + parallax.y * 0.25 - currentRot.x) * 0.08;
+      currentRot.y += (targetRot.y + parallax.x * 0.25 - currentRot.y) * 0.08;
+
+      if (activeGroup) {
+        activeGroup.rotation.x = currentRot.x;
+        activeGroup.rotation.y = currentRot.y;
+
+        pulseScale += (1.0 - pulseScale) * 0.1;
+        const curS = activeGroup.scale.x;
+        const nextS = curS + (pulseScale - curS) * 0.14;
+        activeGroup.scale.set(nextS, nextS, nextS);
+
+        activeGroup.children.forEach((mesh) => {
+          const target = isExploded ? mesh.userData.explodePos : mesh.userData.basePos;
+          if (target) mesh.position.lerp(target, 0.09);
+          if (mesh.userData.spin) {
+            mesh.rotation.x += mesh.userData.spin.x * speed;
+            mesh.rotation.y += mesh.userData.spin.y * speed;
+            mesh.rotation.z += mesh.userData.spin.z * speed;
+          }
+        });
+      }
+
+      // Starfield Warp Motion
+      const activeStars = isLiteMode ? 240 : MAX_STARS;
+      starGeo.setDrawRange(0, activeStars);
+      const posAttr = starGeo.attributes.position;
+      const zStep = isWarp ? 0.65 : 0.03;
+      for (let i = 0; i < activeStars; i++) {
+        let z = posAttr.getZ(i) + zStep;
+        if (z > 10) z = -30;
+        posAttr.setZ(i, z);
+      }
+      posAttr.needsUpdate = true;
+      starField.rotation.z += isWarp ? 0.015 : 0.001;
+
+      // Update Shockwaves
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const s = shockwaves[i];
+        s.userData.age += dt;
+        const sc = 1 + s.userData.age * 7.5;
+        s.scale.set(sc, sc, sc);
+        s.material.opacity = Math.max(0, 1 - s.userData.age * 1.8);
+        if (s.userData.age > 0.6) {
+          scene.remove(s);
+          shockwaves.splice(i, 1);
+        }
+      }
+
+      // Update Particle Bursts
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.userData.age += dt;
+        const pAttr = b.geometry.attributes.position;
+        b.userData.vel.forEach((v, idx) => {
+          pAttr.setXYZ(idx, pAttr.getX(idx) + v.x, pAttr.getY(idx) + v.y, pAttr.getZ(idx) + v.z);
+        });
+        pAttr.needsUpdate = true;
+        b.material.opacity = Math.max(0, 1 - b.userData.age * 1.6);
+        if (b.userData.age > 0.65) {
+          scene.remove(b);
+          bursts.splice(i, 1);
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 3. 6-PRODUCT CATALOG, CART & PROMO CODE (VOLT20)
+    // =========================================================================
+    const PRODUCTS = [
+      { id: 'flux-x1', model: 'flux', name: 'Flux Core X1', cat: 'Audio', badge: 'Flagship', price: 14999, colors: ['#00f5ff', '#ff00aa', '#b8ff00'], desc: 'Dual-chamber spatial earbuds with 48dB hybrid ANC and titanium crystal drivers.' },
+      { id: 'knot-lamp', model: 'knot', name: 'Hyper Knot Lamp', cat: 'Lighting', badge: 'RGBIC 3D', price: 6499, colors: ['#ff5e00', '#00f5ff', '#ff2a85'], desc: 'Sculpted torus-knot ambient desk lamp with reactive music-sync neon halos.' },
+      { id: 'sonic-orb', model: 'orb', name: 'Sonic Orb Pro', cat: 'Audio', badge: '360° Bass', price: 18499, colors: ['#ff00aa', '#00ff88', '#ffd000'], desc: 'Magnetic-plate geodesic desktop subwoofer delivering room-filling 360° audio.' },
+      { id: 'pulse-visor', model: 'vortex', name: 'Neon Pulse Visor', cat: 'Wearables', badge: 'Limited', price: 9999, colors: ['#00ffcc', '#ff2a85', '#ffe600'], desc: 'Ultra-light cybernetic LED visor with programmable gesture light patterns.' },
+      { id: 'prism-hub', model: 'vortex', name: 'Prism Desk Hub', cat: 'Desk Tech', badge: '140W GaN', price: 7999, colors: ['#00c3ff', '#b8ff00', '#ff4d6d'], desc: 'Transparent prism 8-in-1 Thunderbolt & 140W GaN power station with telemetry.' },
+      { id: 'glow-pad', model: 'knot', name: 'Cyber Glow Pad', cat: 'Desk Tech', badge: 'Qi2 Fast', price: 3999, colors: ['#b8ff00', '#00f5ff', '#ff0055'], desc: 'Edge-lit holographic desk mat with integrated 15W magnetic wireless charging.' },
+    ];
+
+    let cart = [];
+    let activeCat = 'All';
+    let promoApplied = false;
+
+    function svgIcon(color, i) {
+      const svgs = [
+        `<circle cx="40" cy="40" r="28" stroke="${color}" stroke-width="2.5" stroke-dasharray="6 4"/><polygon points="40,14 62,54 18,54" fill="${color}" fill-opacity="0.2" stroke="${color}" stroke-width="2.2"/>`,
+        `<path d="M40 12C56 12 66 26 66 40C66 54 56 68 40 68C24 68 14 54 14 40C14 26 24 12 40 12Z" stroke="${color}" stroke-width="2.4" fill="${color}" fill-opacity="0.12"/><circle cx="40" cy="40" r="12" fill="${color}"/>`,
+        `<polygon points="40,8 68,24 68,56 40,72 12,56 12,24" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="2.4"/><circle cx="40" cy="40" r="11" stroke="#fff" stroke-width="2"/>`,
+        `<rect x="12" y="24" width="56" height="32" rx="14" fill="${color}" fill-opacity="0.18" stroke="${color}" stroke-width="2.5"/><line x1="22" y1="40" x2="58" y2="40" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`,
+        `<rect x="16" y="16" width="48" height="48" rx="10" fill="${color}" fill-opacity="0.15" stroke="${color}" stroke-width="2.4" transform="rotate(14 40 40)"/><circle cx="40" cy="40" r="8" fill="${color}"/>`,
+        `<rect x="10" y="22" width="60" height="36" rx="8" fill="${color}" fill-opacity="0.14" stroke="${color}" stroke-width="2.4"/><circle cx="54" cy="40" r="9" stroke="${color}" stroke-width="2.2"/>`,
+      ];
+      return `<svg class="product-svg" viewBox="0 0 80 80" fill="none">${svgs[i % svgs.length]}</svg>`;
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('product-grid');
+      const list = activeCat === 'All' ? PRODUCTS : PRODUCTS.filter((p) => p.cat === activeCat);
+
+      grid.innerHTML = list.map((p, idx) => `
+        <article class="product-card" data-id="${p.id}">
+          <div class="card-body">
+            <div class="card-top">
+              <span class="card-badge">${p.badge}</span>
+              <span style="font-size:0.74rem;color:var(--muted);font-weight:600;">${p.cat}</span>
+            </div>
+            <div class="card-visual" id="vis-${p.id}">${svgIcon(p.colors[0], idx)}</div>
+            <h3 class="card-title">${p.name}</h3>
+            <p class="card-desc">${p.desc}</p>
+            <div class="swatch-row">
+              ${p.colors.map((c, ci) => `<button type="button" class="color-dot ${ci === 0 ? 'selected' : ''}" data-pid="${p.id}" data-col="${c}" data-idx="${idx}" style="background:${c};" aria-label="Color"></button>`).join('')}
+            </div>
+          </div>
+          <div class="card-foot">
+            <div class="price-inr">₹${p.price.toLocaleString('en-IN')}</div>
+            <button type="button" class="add-btn" data-add="${p.id}">+ ADD TO CART</button>
+          </div>
+        </article>
+      `).join('');
+
+      // 3D Perspective Tilt
+      grid.querySelectorAll('.product-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const r = card.getBoundingClientRect();
+          const x = e.clientX - r.left, y = e.clientY - r.top;
+          card.style.setProperty('--mx', `${(x / r.width) * 100}%`);
+          card.style.setProperty('--my', `${(y / r.height) * 100}%`);
+          const rx = ((y / r.height) - 0.5) * -12;
+          const ry = ((x / r.width) - 0.5) * 12;
+          card.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.01,1.01,1.01)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(800px) rotateX(0) rotateY(0) scale3d(1,1,1)';
+        });
+      });
+
+      // Swatch selection
+      grid.querySelectorAll('.color-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
+          dot.parentElement.querySelectorAll('.color-dot').forEach((d) => d.classList.remove('selected'));
+          dot.classList.add('selected');
+          const vis = document.getElementById(`vis-${dot.dataset.pid}`);
+          if (vis) vis.innerHTML = svgIcon(dot.dataset.col, Number(dot.dataset.idx));
+          playSynth(560, 700, 0.08, 'sine');
+        });
+      });
+
+      // Add to cart
+      grid.querySelectorAll('.add-btn').forEach((btn) => {
+        btn.addEventListener('click', () => addToCart(btn.dataset.add));
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastT);
+      window._toastT = setTimeout(() => t.classList.remove('show'), 1900);
+    }
+
+    function addToCart(id) {
+      const prod = PRODUCTS.find((p) => p.id === id);
+      if (!prod) return;
+      const found = cart.find((c) => c.id === id);
+      if (found) found.qty += 1;
+      else cart.push({ ...prod, qty: 1 });
+      renderCart();
+      showToast(`${prod.name} added to cart`);
+      playSynth(520, 860, 0.12, 'triangle');
+    }
+
+    function renderCart() {
+      const badge = document.getElementById('cart-badge');
+      const itemsEl = document.getElementById('cart-items');
+      const subEl = document.getElementById('cart-subtotal');
+      const discLine = document.getElementById('discount-line');
+      const discEl = document.getElementById('cart-discount');
+      const totEl = document.getElementById('cart-total');
+      const waBtn = document.getElementById('wa-checkout-btn');
+
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const discount = promoApplied ? Math.round(subtotal * 0.2) : 0;
+      const total = subtotal - discount;
+
+      badge.textContent = totalQty;
+      subEl.textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+      discLine.style.display = promoApplied && subtotal > 0 ? 'flex' : 'none';
+      discEl.textContent = `-₹${discount.toLocaleString('en-IN')}`;
+      totEl.textContent = `₹${total.toLocaleString('en-IN')}`;
+
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `<div style="text-align:center;padding:48px 10px;color:var(--muted);"><div style="font-size:2rem;margin-bottom:8px;">⚡</div><strong style="color:var(--text);">Your cart is empty</strong><p style="font-size:0.8rem;margin-top:4px;">Add futuristic drops to unlock VOLT20.</p></div>`;
+        waBtn.href = `https://wa.me/919999999999?text=${encodeURIComponent('Hi VOLTIX LAB! I want to inquire about your 3D hardware drops.')}`;
+        return;
+      }
+
+      itemsEl.innerHTML = cart.map((item) => `
+        <div class="cart-row">
+          <div style="min-width:0;">
+            <div style="font-family:var(--font-display);font-weight:800;font-size:0.9rem;">${item.name}</div>
+            <div style="font-size:0.78rem;color:var(--c1);font-weight:700;">₹${(item.price * item.qty).toLocaleString('en-IN')}</div>
+          </div>
+          <div class="qty-controls">
+            <button type="button" class="qty-btn" data-q="-1" data-id="${item.id}">−</button>
+            <span style="min-width:18px;text-align:center;font-weight:700;font-size:0.86rem;">${item.qty}</span>
+            <button type="button" class="qty-btn" data-q="1" data-id="${item.id}">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      itemsEl.querySelectorAll('.qty-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          const item = cart.find((c) => c.id === b.dataset.id);
+          if (!item) return;
+          item.qty += Number(b.dataset.q);
+          if (item.qty <= 0) cart = cart.filter((c) => c.id !== b.dataset.id);
+          renderCart();
+        });
+      });
+
+      const summary = cart.map((i) => `• ${i.name} x${i.qty} (₹${(i.price * i.qty).toLocaleString('en-IN')})`).join('\n');
+      const promoText = promoApplied ? `\nPromo Applied: VOLT20 (-₹${discount.toLocaleString('en-IN')})` : '';
+      const waMsg = `Hi VOLTIX LAB! I'd like to order:\n${summary}${promoText}\nTotal: ₹${total.toLocaleString('en-IN')}`;
+      waBtn.href = `https://wa.me/919999999999?text=${encodeURIComponent(waMsg)}`;
+    }
+
+    // =========================================================================
+    // 4. UI EVENT BINDINGS & INIT
+    // =========================================================================
+    const modelTitles = { flux: 'FLUX CORE X1', knot: 'HYPER KNOT Z9', orb: 'SONIC ORB PRO', vortex: 'PRISM VORTEX' };
+
+    document.querySelectorAll('.theme-pill').forEach((p) => {
+      p.addEventListener('click', () => applyTheme(p.dataset.theme));
+    });
+
+    document.querySelectorAll('.model-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.model-pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const key = btn.dataset.model;
+        document.getElementById('hud-model-name').textContent = modelTitles[key];
+        buildModel(key);
+        playSynth(360, 680, 0.14, 'triangle');
+      });
+    });
+
+    document.getElementById('btn-explode').addEventListener('click', (e) => {
+      isExploded = !isExploded;
+      e.currentTarget.classList.toggle('active', isExploded);
+      e.currentTarget.textContent = isExploded ? 'Assemble' : 'Explode';
+      playSynth(isExploded ? 220 : 640, isExploded ? 780 : 240, 0.2, 'sawtooth');
+    });
+
+    document.getElementById('btn-warp').addEventListener('click', (e) => {
+      isWarp = !isWarp;
+      e.currentTarget.classList.toggle('active', isWarp);
+      document.getElementById('stage-badge').classList.toggle('show', isWarp);
+      playSynth(300, 1100, 0.22, 'sine');
+    });
+
+    document.getElementById('btn-rainbow').addEventListener('click', (e) => {
+      isRainbow = !isRainbow;
+      e.currentTarget.classList.toggle('active', isRainbow);
+      if (isRainbow) applyTheme('rainbow');
+      else applyTheme('cyber');
+    });
+
+    document.getElementById('btn-synth').addEventListener('click', (e) => {
+      isSynthOn = !isSynthOn;
+      e.currentTarget.classList.toggle('active', isSynthOn);
+      e.currentTarget.textContent = isSynthOn ? 'Synth FX: On' : 'Synth FX: Off';
+      if (isSynthOn) playSynth(480, 960, 0.14, 'triangle');
+    });
+
+    document.getElementById('btn-lite').addEventListener('click', (e) => {
+      isLiteMode = !isLiteMode;
+      e.currentTarget.classList.toggle('active', isLiteMode);
+      e.currentTarget.textContent = isLiteMode ? 'Lite Mode: On' : 'Lite Mode: Off';
+      showToast(isLiteMode ? 'Lite Mode enabled for max FPS' : 'Full particle density restored');
+    });
+
+    document.getElementById('hero-add-btn').addEventListener('click', () => {
+      const match = PRODUCTS.find((p) => p.model === currentModelKey) || PRODUCTS[0];
+      addToCart(match.id);
+      openCart();
+    });
+
+    // Category filter tabs
+    document.querySelectorAll('.filter-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.filter-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeCat = tab.dataset.cat;
+        renderCatalog();
+      });
+    });
+
+    // FAQ accordion
+    document.querySelectorAll('.faq-btn').forEach((btn) => {
+      btn.addEventListener('click', () => btn.closest('.faq-item').classList.toggle('open'));
+    });
+
+    // Cart Drawer
+    const openCart = () => {
+      document.getElementById('cart-overlay').classList.add('open');
+      document.getElementById('cart-drawer').classList.add('open');
+    };
+    const closeCart = () => {
+      document.getElementById('cart-overlay').classList.remove('open');
+      document.getElementById('cart-drawer').classList.remove('open');
+    };
+    document.getElementById('open-cart-btn').addEventListener('click', openCart);
+    document.getElementById('close-cart-btn').addEventListener('click', closeCart);
+    document.getElementById('cart-overlay').addEventListener('click', closeCart);
+
+    // Promo Code VOLT20
+    document.getElementById('apply-promo-btn').addEventListener('click', () => {
+      const val = document.getElementById('promo-input').value.trim().toUpperCase();
+      const msg = document.getElementById('promo-msg');
+      if (val === 'VOLT20') {
+        promoApplied = true;
+        msg.style.color = 'var(--c3)';
+        msg.textContent = 'VOLT20 applied! 20% off unlocked.';
+        renderCart();
+        playSynth(600, 1020, 0.16, 'triangle');
+      } else {
+        promoApplied = false;
+        msg.style.color = '#ff4d6d';
+        msg.textContent = 'Invalid code. Try VOLT20.';
+        renderCart();
+      }
+    });
+
+    // Mobile Menu Drawer
+    const mobDrawer = document.getElementById('mobile-drawer');
+    document.getElementById('open-menu-btn').addEventListener('click', () => mobDrawer.classList.add('open'));
+    document.getElementById('close-menu-btn').addEventListener('click', () => mobDrawer.classList.remove('open'));
+    document.querySelectorAll('.mob-link').forEach((l) => l.addEventListener('click', () => mobDrawer.classList.remove('open')));
+
+    // Animated Counters
+    const counterObs = new IntersectionObserver((entries, obs) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = Number(el.dataset.target);
+        let cur = 0;
+        const step = Math.max(1, Math.ceil(target / 32));
+        const timer = setInterval(() => {
+          cur += step;
+          if (cur >= target) { el.textContent = target; clearInterval(timer); }
+          else el.textContent = cur;
+        }, 25);
+        obs.unobserve(el);
+      });
+    }, { threshold: 0.35 });
+    document.querySelectorAll('.counter').forEach((c) => counterObs.observe(c));
+
+    // Boot
+    window.addEventListener('load', () => {
+      buildModel('flux');
+      renderCatalog();
+      renderCart();
+      animate();
+    });
+  </script>
+</body>
+</html>
